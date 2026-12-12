@@ -149,8 +149,9 @@
 .dice-face.front.has-cover img{display:block}
 .dice-face.front.has-cover .dice-pips{display:none}
 
-/* Resting die has the familiar three-quarter 🎲 angle; the result faces straight forward */
-.dice-cube:not(.rolling){transform:translate3d(0,0,0) rotateX(-24deg) rotateY(-32deg)!important}
+/* Before drawing, show the familiar three-quarter 🎲 angle. Keep the result face-on after the roll. */
+.dice-cube:not(.rolling):not(.result-facing){transform:translate3d(0,0,0) rotateX(-24deg) rotateY(-32deg)!important}
+.dice-cube.result-facing{transform:translate3d(0,0,0) rotateX(720deg) rotateY(720deg)!important}
 .dice-cube.rolling{animation:cube-roll-front 2.8s cubic-bezier(.16,.72,.18,1) both}
 @keyframes cube-roll-front{
   0%{transform:translate3d(0,0,0) rotateX(-24deg) rotateY(-32deg)}
@@ -159,8 +160,8 @@
   56%{transform:translate3d(7px,-9px,0) rotateX(445deg) rotateY(485deg)}
   76%{transform:translate3d(2px,-3px,0) rotateX(610deg) rotateY(640deg)}
   90%{transform:translate3d(0,-1px,0) rotateX(690deg) rotateY(710deg)}
-  96%{transform:translate3d(0,0,0) rotateX(696deg) rotateY(688deg)}
-  100%{transform:translate3d(0,0,0) rotateX(696deg) rotateY(688deg)}
+  96%{transform:translate3d(0,0,0) rotateX(712deg) rotateY(716deg)}
+  100%{transform:translate3d(0,0,0) rotateX(720deg) rotateY(720deg)}
 }
 </style>
 </head>
@@ -242,7 +243,7 @@ function artworkCandidates(url){if(!url)return[];const high=String(url).replace(
 function loadArtwork(img,url,onSuccess,onFailure){const candidates=artworkCandidates(url);let index=0;if(!candidates.length){onFailure&&onFailure();return}img.onload=()=>{onSuccess&&onSuccess(img)};img.onerror=()=>{index++;if(index<candidates.length){img.src=candidates[index]}else{img.removeAttribute('src');onFailure&&onFailure()}};img.src=candidates[0]}
 function appleMusicTrackLink(t){return t.appleMusicUrl||('https://music.apple.com/jp/search?term='+encodeURIComponent('Da-iCE '+(t.title||'')));}
 function renderTrack(t){current=t;$('songTitle').textContent=t.title;$('songArtist').textContent=t.artist||'Da-iCE';$('songAlbum').textContent=t.album||'Album information unavailable';const img=$('cover'),placeholder=$('coverPlaceholder');img.hidden=true;placeholder.hidden=false;if(t.art){loadArtwork(img,t.art,()=>{img.hidden=false;placeholder.hidden=true},()=>{img.hidden=true;placeholder.hidden=false})}$('appleMusicBtn').href=appleMusicTrackLink(t);$('shareBtn').disabled=false;$('favoriteBtn').disabled=false;syncFavoriteButton();audio.pause();audio.removeAttribute('src');audio.load();if(t.preview){audio.src=t.preview;audio.hidden=false;$('audioStatus').textContent='プレビュー音源あり。再生ボタンで試聴できます（約30秒）。'}else{audio.hidden=true;$('audioStatus').textContent='この曲のプレビュー音源は公開されていません。Apple Musicでお聴きください。'}const h=read(HISTORY);h.unshift({...t,drawnAt:new Date().toISOString()});write(HISTORY,h.slice(0,100));renderSaved();}
-function draw(){if(drawBtn.disabled||!catalog.length)return;drawBtn.disabled=true;drawBtn.textContent='🎲 抽選中…';const cube=$('diceCube'),faceImage=$('diceFaceImage'),frontFace=faceImage.closest('.dice-face.front');cube.classList.remove('rolling','peek-top');frontFace.classList.remove('has-cover');if(!bag.length)refill();const i=bag.pop();const t=catalog[i];faceImage.removeAttribute('src');faceImage.alt='';audio.pause();void cube.offsetWidth;const onRollEnd=e=>{if(e.animationName!=='cube-roll-front')return;cube.removeEventListener('animationend',onRollEnd);cube.classList.remove('rolling');faceImage.alt=t.title+' ジャケット';loadArtwork(faceImage,t.art,()=>frontFace.classList.add('has-cover'),()=>frontFace.classList.remove('has-cover'));renderTrack(t);draws++;$('drawCount').textContent=draws;drawBtn.disabled=false;drawBtn.textContent='🎲を振る';};cube.addEventListener('animationend',onRollEnd);cube.classList.add('rolling')}
+function draw(){if(drawBtn.disabled||!catalog.length)return;drawBtn.disabled=true;drawBtn.textContent='🎲 抽選中…';const cube=$('diceCube'),faceImage=$('diceFaceImage'),frontFace=faceImage.closest('.dice-face.front');cube.classList.remove('rolling','peek-top','result-facing');frontFace.classList.remove('has-cover');if(!bag.length)refill();const i=bag.pop();const t=catalog[i];faceImage.removeAttribute('src');faceImage.alt='';audio.pause();void cube.offsetWidth;const onRollEnd=e=>{if(e.animationName!=='cube-roll-front')return;cube.removeEventListener('animationend',onRollEnd);cube.classList.remove('rolling');cube.classList.add('result-facing');faceImage.alt=t.title+' ジャケット';loadArtwork(faceImage,t.art,()=>frontFace.classList.add('has-cover'),()=>frontFace.classList.remove('has-cover'));renderTrack(t);draws++;$('drawCount').textContent=draws;drawBtn.disabled=false;drawBtn.textContent='🎲を振る';};cube.addEventListener('animationend',onRollEnd);cube.classList.add('rolling')}
 function syncFavoriteButton(){if(!current)return;const isFav=read(FAV).some(x=>x.id===current.id);$('favoriteBtn').classList.toggle('active',isFav);$('favoriteBtn').textContent=isFav?'♥ お気に入り登録済み':'＋ お気に入りに追加'}
 function renderSaved(){const arr=activeTab==='history'?read(HISTORY):read(FAV);$('favCount').textContent=read(FAV).length;const box=$('savedList');if(!arr.length){box.innerHTML='<div class="empty">'+(activeTab==='history'?'抽選履歴はまだありません。':'お気に入りはまだありません。')+'</div>';return}box.innerHTML=arr.slice(0,12).map(t=>'<div class="track-row"><img src="'+(t.art||'')+'" alt="" loading="lazy"><div><strong>'+esc(t.title)+'</strong><small>'+esc(t.album||'Da-iCE')+(t.drawnAt?' · '+new Date(t.drawnAt).toLocaleDateString('ja-JP'):'')+'</small></div><a href="'+appleMusicTrackLink(t)+'" target="_blank" rel="noopener">聴く ↗</a></div>').join('')}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
