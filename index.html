@@ -100,6 +100,20 @@
   100%{transform:translate3d(0,0,0) rotateX(696deg) rotateY(688deg)}
 }
 
+
+/* Face the viewer directly before and after the roll */
+.dice-cube:not(.rolling){transform:translate3d(0,0,0) rotateX(0deg) rotateY(0deg)}
+.dice-cube.rolling{animation:cube-roll 2.8s cubic-bezier(.16,.72,.18,1) both}
+@keyframes cube-roll{
+  0%{transform:translate3d(0,0,0) rotateX(0deg) rotateY(0deg)}
+  18%{transform:translate3d(5px,-9px,0) rotateX(130deg) rotateY(145deg)}
+  38%{transform:translate3d(11px,-13px,0) rotateX(275deg) rotateY(290deg)}
+  60%{transform:translate3d(7px,-9px,0) rotateX(445deg) rotateY(470deg)}
+  82%{transform:translate3d(2px,-3px,0) rotateX(610deg) rotateY(635deg)}
+  94%{transform:translate3d(0,-1px,0) rotateX(690deg) rotateY(700deg)}
+  100%{transform:translate3d(0,0,0) rotateX(720deg) rotateY(720deg)}
+}
+
 </style>
 </head>
 <body>
