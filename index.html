@@ -146,6 +146,20 @@
 /* Keep every jacket fully visible and recover gracefully from artwork URL variants */
 .cover-wrap img{object-fit:contain;background:#101216}
 .dice-face.front img{object-fit:contain;background:#171a20}
+
+/* Finish the roll with the front face perfectly square to the viewer */
+.dice-cube:not(.rolling){transform:translate3d(0,0,0) rotateX(0deg) rotateY(0deg)!important}
+.dice-cube.rolling{animation:cube-roll-front 2.8s cubic-bezier(.16,.72,.18,1) both}
+@keyframes cube-roll-front{
+  0%{transform:translate3d(0,0,0) rotateX(0deg) rotateY(0deg)}
+  16%{transform:translate3d(5px,-9px,0) rotateX(145deg) rotateY(150deg)}
+  36%{transform:translate3d(11px,-13px,0) rotateX(300deg) rotateY(310deg)}
+  56%{transform:translate3d(7px,-9px,0) rotateX(470deg) rotateY(485deg)}
+  76%{transform:translate3d(2px,-3px,0) rotateX(625deg) rotateY(640deg)}
+  90%{transform:translate3d(0,-1px,0) rotateX(700deg) rotateY(710deg)}
+  96%{transform:translate3d(0,0,0) rotateX(720deg) rotateY(720deg)}
+  100%{transform:translate3d(0,0,0) rotateX(720deg) rotateY(720deg)}
+}
 </style>
 </head>
 <body>
