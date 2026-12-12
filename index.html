@@ -119,6 +119,29 @@
 .hero-actions .hero-random{display:inline-flex;align-items:center;justify-content:center;gap:12px;white-space:nowrap;line-height:1;letter-spacing:.08em}
 .hero-random-dice{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;font-size:19px;line-height:1;letter-spacing:0;transform:translateY(-1px)}
 .hero-random-label{display:inline-block;line-height:1.2;white-space:nowrap}
+
+/* Hero CTA balance: dice/music and dome link form one aligned pair */
+.hero-content{max-width:900px}
+.hero-actions{display:flex;align-items:stretch;gap:14px;width:min(100%,650px);flex-wrap:nowrap}
+.hero-actions .button{flex:1 1 0;min-width:0;min-height:60px;padding:0 18px;gap:11px;font-size:12px;letter-spacing:.055em;white-space:nowrap}
+.hero-actions .hero-random{justify-content:center;gap:11px}
+.hero-random-dice{font-size:23px;line-height:1;transform:none}
+.hero-random-label{font-size:12px;line-height:1;letter-spacing:.08em}
+.hero-actions .button:not(.hero-random){justify-content:center;text-align:center;font-size:11px;letter-spacing:.035em}
+@media(max-width:640px){
+ .hero-actions{width:100%;max-width:390px;gap:10px}
+ .hero-actions .button{min-height:56px;padding:0 9px;gap:7px;font-size:10px;letter-spacing:.015em}
+ .hero-random-dice{font-size:21px}
+ .hero-random-label{font-size:10px;letter-spacing:.035em}
+ .hero-actions .button:not(.hero-random){font-size:9px;letter-spacing:0}
+}
+@media(max-width:360px){
+ .hero-actions{gap:8px}
+ .hero-actions .button{padding:0 6px}
+ .hero-random-dice{font-size:19px}
+ .hero-random-label{font-size:9px}
+ .hero-actions .button:not(.hero-random){font-size:8px}
+}
 </style>
 </head>
 <body>
