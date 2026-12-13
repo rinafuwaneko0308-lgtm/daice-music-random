@@ -24,7 +24,7 @@ http.createServer((req, res) => {
   const title = requestUrl.searchParams.get('title') || 'Da-iCE MUSIC RANDOM';
   const artist = requestUrl.searchParams.get('artist') || 'Da-iCE';
   const image = safeHttpsUrl(requestUrl.searchParams.get('image'));
-  const description = '音楽ガチャで出会った一曲。次は、君の一曲。';
+  const description = artist;
   const pageTitle = title + ' | Da-iCE MUSIC RANDOM';
   const imageTags = image
     ? '<meta name="twitter:image" content="' + escapeHtml(image) + '">' +
@@ -38,11 +38,11 @@ http.createServer((req, res) => {
     '<meta name="description" content="' + escapeHtml(description) + '">' +
     '<meta name="twitter:card" content="summary">' +
     '<meta name="twitter:title" content="' + escapeHtml(title) + '">' +
-    '<meta name="twitter:description" content="' + escapeHtml(artist + ' · ' + description) + '">' +
+    '<meta name="twitter:description" content="' + escapeHtml(artist) + '">' +
     imageTags +
     '<meta property="og:type" content="website">' +
     '<meta property="og:title" content="' + escapeHtml(title) + '">' +
-    '<meta property="og:description" content="' + escapeHtml(artist + ' · ' + description) + '">' +
+    '<meta property="og:description" content="' + escapeHtml(artist) + '">' +
     '<meta property="og:url" content="' + escapeHtml(requestUrl.href) + '">' +
     '<meta http-equiv="refresh" content="1;url=' + SITE_URL + '">' +
     '<style>body{margin:0;background:#08090b;color:#f7f8fa;font-family:-apple-system,BlinkMacSystemFont,sans-serif;display:grid;min-height:100vh;place-items:center;text-align:center}a{color:#fff}main{padding:24px}</style>' +
