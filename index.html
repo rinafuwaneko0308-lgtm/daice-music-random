@@ -195,7 +195,7 @@ const $=id=>document.getElementById(id);const drawBtn=$('drawBtn'),audio=$('audi
 const HISTORY='daice_music_history_v2',FAV='daice_music_favorites_v2';
 function updateCountdown(){const target=new Date('2027-02-04T18:00:00+09:00').getTime();let diff=Math.max(0,target-Date.now());const d=Math.floor(diff/86400000);diff%=86400000;const h=Math.floor(diff/3600000);diff%=3600000;const m=Math.floor(diff/60000);const sec=Math.floor((diff%60000)/1000);const put=(id,v)=>{const el=$(id);if(el)el.textContent=String(v).padStart(2,'0')};put('cdDays',d);put('cdHours',h);put('cdMinutes',m);put('cdSeconds',sec);if(target<=Date.now()){const label=document.querySelector('.countdown-title');if(label)label.textContent='東京ドーム公演 開催日';}}
 updateCountdown();setInterval(updateCountdown,1000);
-const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]').filter(x=>x&&x.artist==='Da-iCE')}catch{return[]}};const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]').filter(x=>x&&(x.artist==='Da-iCE'||String(x.id)==='1502369754'))}catch{return[]}};const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
 function toast(s){const t=$('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2100)}
 function norm(s){return (s||'').toLowerCase().normalize('NFKC').replace(/[\s　・,，.。!！?？'’"“”()（）\[\]【】]/g,'')}
 function jsonp(url,timeout=14000){return new Promise((resolve,reject)=>{const cb='__dice_cb_'+Math.random().toString(36).slice(2);let done=false;const script=document.createElement('script');const timer=setTimeout(()=>finish(new Error('timeout')),timeout);function finish(err,data){if(done)return;done=true;clearTimeout(timer);try{delete window[cb]}catch{}script.remove();err?reject(err):resolve(data)}window[cb]=data=>finish(null,data);script.onerror=()=>finish(new Error('network'));script.src=url+(url.includes('?')?'&':'?')+'callback='+cb;document.head.appendChild(script)})}
@@ -226,8 +226,18 @@ async function loadCatalog(){
    }
   }
   await Promise.all(Array.from({length:4},worker));
+  // Include the official EXIT × Da-iCE collaboration, which is not returned by the Da-iCE-only artist filter.
+  try{
+   const collab=await jsonp('https://itunes.apple.com/lookup?id=1502369754&country=JP',12000);
+   const track=(collab.results||[]).find(x=>x.wrapperType==='track'&&String(x.trackId)==='1502369754');
+   const album=await jsonp('https://itunes.apple.com/lookup?id=1502369751&country=JP',12000).catch(()=>({results:[]}));
+   const albumItem=(album.results||[]).find(x=>x.wrapperType==='collection'&&String(x.collectionId)==='1502369751');
+   catalog.push({id:'1502369754',title:'I got it get it feat.Da-iCE',artist:'EXIT × Da-iCE',album:'EXSID',art:((track&&track.artworkUrl100)||(albumItem&&albumItem.artworkUrl100)||'').replace(/\\/100x100bb(?:-\\d+)?/,'/600x600bb'),preview:(track&&track.previewUrl)||'',duration:(track&&track.trackTimeMillis)||0,appleMusicUrl:'https://music.apple.com/jp/album/i-got-it-get-it-feat-da-ice/1502369751?i=1502369754',date:(track&&track.releaseDate)||'2020-03-25'});
+  }catch(e){
+   catalog.push({id:'1502369754',title:'I got it get it feat.Da-iCE',artist:'EXIT × Da-iCE',album:'EXSID',art:'',preview:'',duration:0,appleMusicUrl:'https://music.apple.com/jp/album/i-got-it-get-it-feat-da-ice/1502369751?i=1502369754',date:'2020-03-25'});
+  }
   const seen=new Set();
-  catalog=results.filter(t=>{const key=t.id;if(seen.has(key))return false;seen.add(key);return true}).sort((a,b)=>a.title.localeCompare(b.title,'ja'));
+  catalog=results.concat(catalog.filter(t=>t.id==='1502369754')).filter(t=>{const key=t.id;if(seen.has(key))return false;seen.add(key);return true}).sort((a,b)=>a.title.localeCompare(b.title,'ja'));
   if(!catalog.length)throw new Error('No verified Da-iCE tracks');
   $('trackCount').textContent=catalog.length;
   status.innerHTML='<strong>'+catalog.length+'曲</strong> を取得しました。Apple MusicのDa-iCE公式アーティストID（786833865）と表記「Da-iCE」が完全一致する楽曲だけを抽選対象にしています。';
