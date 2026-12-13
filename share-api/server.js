@@ -43,7 +43,7 @@ http.createServer((req, res) => {
     '<meta property="og:type" content="website">' +
     '<meta property="og:title" content="' + escapeHtml(title) + '">' +
     '<meta property="og:description" content="' + escapeHtml(artist + ' · ' + description) + '">' +
-    '<meta property="og:url" content="' + SITE_URL + '">' +
+    '<meta property="og:url" content="' + escapeHtml(requestUrl.href) + '">' +
     '<meta http-equiv="refresh" content="1;url=' + SITE_URL + '">' +
     '<style>body{margin:0;background:#08090b;color:#f7f8fa;font-family:-apple-system,BlinkMacSystemFont,sans-serif;display:grid;min-height:100vh;place-items:center;text-align:center}a{color:#fff}main{padding:24px}</style>' +
     '</head><body><main><p>' + escapeHtml(title) + '</p><p><a href="' + SITE_URL + '">Da-iCE MUSIC RANDOM を開く</a></p></main>' +
